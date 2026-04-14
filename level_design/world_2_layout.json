@@ -1,0 +1,69 @@
+{
+  "level_name": "世界2 - 僵尸围城",
+  "level_id": "world_2",
+  "description": "更大规模的关卡，多个平台层次，敌人数量增加，需要利用地形优势",
+  "tile_size": 16,
+  "tile_scale": 0.3,
+  
+  "camera": {
+    "zoom": 3,
+    "limits": { "left": -10, "top": -500, "right": 3920, "bottom": 1080 }
+  },
+  
+  "player_spawn": { "x": 16, "y": 578 },
+  
+  "enemies": [
+    { "id": "E1",  "x": 200,  "y": 586, "type": "melee", "patrol": true },
+    { "id": "E2",  "x": 400,  "y": 582, "type": "melee", "patrol": true },
+    { "id": "E3",  "x": 650,  "y": 585, "type": "melee", "patrol": true },
+    { "id": "E4",  "x": 900,  "y": 586, "type": "melee", "patrol": true },
+    { "id": "E5",  "x": 1100, "y": 584, "type": "melee", "patrol": true },
+    { "id": "E6",  "x": 1350, "y": 586, "type": "melee", "patrol": true },
+    { "id": "E7",  "x": 1600, "y": 582, "type": "melee", "patrol": true },
+    { "id": "E8",  "x": 1850, "y": 585, "type": "melee", "patrol": true },
+    { "id": "E9",  "x": 350,  "y": 507, "type": "melee", "patrol": true },
+    { "id": "E10", "x": 800,  "y": 505, "type": "melee", "patrol": true },
+    { "id": "E11", "x": 1300, "y": 508, "type": "melee", "patrol": true },
+    { "id": "E12", "x": 1700, "y": 506, "type": "melee", "patrol": true }
+  ],
+  
+  "difficulty": {
+    "enemy_count": 12,
+    "recommended_health": 100,
+    "estimated_time_seconds": 120,
+    "notes": "敌人分布更密集，建议利用射击距离逐个击破"
+  },
+
+  "sections": [
+    {
+      "name": "起始安全区",
+      "x_range": [0, 300],
+      "enemies": ["E1"],
+      "description": "简单热身，单个巡逻敌人"
+    },
+    {
+      "name": "第一波围攻",
+      "x_range": [300, 700],
+      "enemies": ["E2", "E3", "E9"],
+      "description": "地面+高处敌人配合，注意上方"
+    },
+    {
+      "name": "中场休息",
+      "x_range": [700, 900],
+      "enemies": ["E4"],
+      "description": "短暂喘息，补状态"
+    },
+    {
+      "name": "第二波围攻",
+      "x_range": [900, 1400],
+      "enemies": ["E5", "E6", "E10", "E11"],
+      "description": "密集区域，地面2+高处2"
+    },
+    {
+      "name": "最终决战",
+      "x_range": [1400, 1960],
+      "enemies": ["E7", "E8", "E12"],
+      "description": "最后冲刺，不要恋战"
+    }
+  ]
+}

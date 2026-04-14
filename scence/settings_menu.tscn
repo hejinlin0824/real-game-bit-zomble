@@ -1,0 +1,202 @@
+[gd_scene format=3 uid="uid://d3p5k8n2m7q4r"]
+
+[ext_resource type="Script" path="res://gd/settings_menu.gd" id="1_settings"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="DimBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="PanelContainer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -280.0
+offset_right = 350.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "游戏设置"
+horizontal_alignment = 1
+
+[node name="TabContainer" type="TabContainer" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_constants/tab_maximum_width = 200
+
+[node name="画面" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/画面"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 15
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "分辨率："
+
+[node name="ResolutionOption" type="OptionButton" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+theme_override_font_sizes/font_size = 22
+
+[node name="FullscreenCheck" type="CheckBox" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "全屏模式"
+
+[node name="VSyncCheck" type="CheckBox" parent="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "垂直同步 (VSync)"
+
+[node name="声音" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "主音量"
+
+[node name="MasterSlider" type="HSlider" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MasterHBox" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+alignment = 2
+
+[node name="MasterValue" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/MasterHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "音乐音量"
+
+[node name="MusicSlider" type="HSlider" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MusicHBox" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+alignment = 2
+
+[node name="MusicValue" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/MusicHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "音效音量"
+
+[node name="SFXSlider" type="HSlider" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="SFXHBox" type="HBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+alignment = 2
+
+[node name="SFXValue" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/SFXHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="按键" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/按键"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer/按键/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 15
+
+[node name="HintLabel" type="Label" parent="PanelContainer/VBoxContainer/TabContainer/按键/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "点击"绑定"按钮后，按下想要设置的按键"
+autowrap_mode = 2
+
+[node name="KeyGrid" type="GridContainer" parent="PanelContainer/VBoxContainer/TabContainer/按键/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="BackButton" type="Button" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+theme_override_font_sizes/font_size = 28
+text = "返回"
+
+[connection signal="pressed" from="PanelContainer/VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="item_selected" from="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer/HBoxContainer/ResolutionOption" to="." method="_on_resolution_option_item_selected"]
+[connection signal="toggled" from="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer/FullscreenCheck" to="." method="_on_fullscreen_check_toggled"]
+[connection signal="toggled" from="PanelContainer/VBoxContainer/TabContainer/画面/ScrollContainer/VBoxContainer/VSyncCheck" to="." method="_on_vsync_check_toggled"]
+[connection signal="value_changed" from="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/MasterSlider" to="." method="_on_master_slider_value_changed"]
+[connection signal="value_changed" from="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/MusicSlider" to="." method="_on_music_slider_value_changed"]
+[connection signal="value_changed" from="PanelContainer/VBoxContainer/TabContainer/声音/ScrollContainer/VBoxContainer/SFXSlider" to="." method="_on_sfx_slider_value_changed"]
