@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://dn0tdyki6u844" path="res://art/eneny1/Jump.png" id="8_4ahj7"]
 [ext_resource type="Texture2D" uid="uid://6j63fpyyuaik" path="res://art/eneny1/Run.png" id="9_3tt33"]
 [ext_resource type="Texture2D" uid="uid://cgjdhv6xfu8fh" path="res://art/eneny1/Walk.png" id="10_a8ifb"]
+[ext_resource type="AudioStream" uid="uid://bridu848f5lss" path="res://art/sound/enemy/morn.ogg" id="11_morn"]
+[ext_resource type="AudioStream" uid="uid://bx57mxuopm16a" path="res://art/sound/enemy/hurt1.wav" id="12_hurt1"]
+[ext_resource type="AudioStream" uid="uid://1oh0hbakytr0" path="res://art/sound/enemy/died.wav" id="13_died"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jxbx5"]
 height = 38.0
@@ -571,3 +574,38 @@ collision_mask = 2
 position = Vector2(2.5, 8.5)
 shape = SubResource("RectangleShape2D_66tjb")
 disabled = true
+
+[node name="MornAudio" type="AudioStreamPlayer2D" parent="." unique_id=538923674]
+stream = ExtResource("11_morn")
+
+[node name="HurtAudio" type="AudioStreamPlayer2D" parent="." unique_id=1950134316]
+stream = ExtResource("12_hurt1")
+
+[node name="DiedAudio" type="AudioStreamPlayer2D" parent="." unique_id=131861447]
+stream = ExtResource("13_died")
+
+[node name="HealthBar" type="Control" parent="." unique_id=219553288]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -9.13
+offset_top = -13.06
+offset_right = 30.869999
+offset_bottom = -8.06
+scale = Vector2(0.5, 0.5)
+
+[node name="Bg" type="ColorRect" parent="HealthBar" unique_id=757612520]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.2, 0.2, 0.7)
+
+[node name="Fill" type="ColorRect" parent="HealthBar" unique_id=2056006215]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 5.0
+grow_horizontal = 2
+color = Color(0.9, 0.2, 0.2, 0.9)

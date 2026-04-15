@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://hkqdtafpx4a" path="res://art/hyb/Shot_1.png" id="9_0huql"]
 [ext_resource type="Texture2D" uid="uid://cobp2wfbt63xd" path="res://art/hyb/Shot_2.png" id="10_mxji3"]
 [ext_resource type="Texture2D" uid="uid://c53uy4hxtbk71" path="res://art/hyb/Walk.png" id="11_sop2a"]
+[ext_resource type="AudioStream" uid="uid://60qf73g68vmt" path="res://art/sound/player/gunshut.wav" id="12_gunshot"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_123km"]
 atlas = ExtResource("1_do3ar")
@@ -522,7 +523,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"shot1",
-"speed": 8.0
+"speed": 25.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -578,12 +579,13 @@ size = Vector2(168.5, 1)
 [node name="Player" type="CharacterBody2D" unique_id=813894964]
 collision_layer = 2
 script = ExtResource("1_i4t4w")
+auto_fire_speed = 60.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=471486190]
 texture_filter = 3
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_nb0ga")
-animation = &"shot1"
+animation = &"shot2"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=826204639]
 position = Vector2(-3, 15)
@@ -611,6 +613,7 @@ position = Vector2(97, 13.5)
 shape = SubResource("RectangleShape2D_i4t4w")
 
 [node name="BulletTrail" type="Line2D" parent="shoot" unique_id=1458404470]
+visible = false
 position = Vector2(0, 12.28125)
 scale = Vector2(1, 0.15625)
 points = PackedVector2Array(14, 7, 184, 7)
@@ -618,3 +621,15 @@ width = 4.0
 default_color = Color(1, 0.84, 0, 0.8)
 begin_cap_mode = 2
 end_cap_mode = 2
+
+[node name="BulletTrailAuto" type="Line2D" parent="shoot" unique_id=562093279]
+position = Vector2(5, 6)
+scale = Vector2(1, 0.15625)
+points = PackedVector2Array(14, 7, 50.098415, 7.0000153, 184, 7)
+width = 4.0
+default_color = Color(1, 0.84, 0, 0.8)
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="GunAudio" type="AudioStreamPlayer2D" parent="." unique_id=101842329]
+stream = ExtResource("12_gunshot")

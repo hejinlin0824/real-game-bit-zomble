@@ -9,6 +9,7 @@ extends CharacterBody2D
 @export var raycast_offset: float = 15.0  
 @export var attack_damage: int = 15 
 @export var max_health: int = 200 
+@export var morn_sound_range: float = 300.0
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
@@ -25,6 +26,8 @@ var current_idle_anim: String = "idle"
 
 var current_health: int 
 var is_dead: bool = false 
+var hurt_audio_cooldown: float = 0.0
+var _morn_connected: bool = false
 
 # ==========================================
 # 节点引用区
@@ -34,6 +37,11 @@ var is_dead: bool = false
 @onready var ledge_check: RayCast2D = $LedgeCheck
 @onready var hitbox: Area2D = $Hitbox 
 @onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D 
+@onready var morn_audio: AudioStreamPlayer2D = $MornAudio
+@onready var hurt_audio: AudioStreamPlayer2D = $HurtAudio
+@onready var died_audio: AudioStreamPlayer2D = $DiedAudio
+@onready var health_bar: Control = $HealthBar
+@onready var health_fill: ColorRect = $HealthBar/Fill
 
 func _ready() -> void:
 	current_health = max_health 
@@ -44,6 +52,7 @@ func _ready() -> void:
 	
 	hitbox.body_entered.connect(_on_hitbox_body_entered)
 	hitbox_shape.disabled = true 
+	health_bar.visible = false
 	
 	start_patrol()
 
@@ -56,6 +65,9 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y += gravity * delta
+	
+	if hurt_audio_cooldown > 0:
+		hurt_audio_cooldown -= delta
 
 	if not is_doing_special_action:
 		match current_state:
@@ -134,6 +146,11 @@ func take_damage(amount: int) -> void:
 	current_health -= amount
 	print("敌人受到伤害！扣血：", amount, " 剩余血量：", current_health)
 	
+	if hurt_audio and hurt_audio_cooldown <= 0:
+		hurt_audio.play()
+		hurt_audio_cooldown = 1.0
+	
+	_update_health_bar()
 	if current_health <= 0:
 		die()
 	else:
@@ -145,13 +162,35 @@ func die() -> void:
 	is_dead = true
 	is_doing_special_action = true
 	current_state = State.DEAD
+	velocity.x = 0
+	
+	_release_morn_sound()
+	
+	if died_audio:
+		died_audio.play()
 	
 	hitbox_shape.set_deferred("disabled", true)
 	if $Area2D/CollisionShape2D:
 		$Area2D/CollisionShape2D.set_deferred("disabled", true)
 		
 	anim_sprite.play("dead")
+	health_bar.visible = false
 	print("敌人死亡！")
+
+# ==========================================
+# 血条更新
+# ==========================================
+func _update_health_bar() -> void:
+	var ratio = float(current_health) / float(max_health)
+	health_fill.anchor_right = ratio
+	health_fill.visible = ratio > 0
+	if ratio > 0.5:
+		health_fill.color = Color(0.36, 0.579, 0.139, 0.9)
+	elif ratio > 0.25:
+		health_fill.color = Color(0.9, 0.6, 0.1, 0.9)
+	else:
+		health_fill.color = Color(0.9, 0.1, 0.1, 1.0)
+	health_bar.visible = true
 
 # ==========================================
 # 行为控制与信号回调区
@@ -201,12 +240,55 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body.name == "Player" and current_state != State.DEAD:
 		player_target = body
 		current_state = State.CHASE
+		_request_morn_sound()
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
 	if body == player_target:
 		player_target = null
 		combo_step = 1 
 		start_patrol()
+		_release_morn_sound()
+
+# ==========================================
+# 丧尸叫声优先级管理
+# ==========================================
+func _request_morn_sound() -> void:
+	if not morn_audio or not player_target:
+		return
+	if Global.morn_sound_owner == self:
+		return
+	var dist = global_position.distance_to(player_target.global_position)
+	if dist > morn_sound_range:
+		return
+	if Global.morn_sound_owner == null or not is_instance_valid(Global.morn_sound_owner):
+		Global.morn_sound_owner = self
+		if not morn_audio.playing:
+			morn_audio.play()
+		if not _morn_connected:
+			morn_audio.finished.connect(_on_morn_finished, Object.CONNECT_ONE_SHOT)
+			_morn_connected = true
+
+func _on_morn_finished() -> void:
+	_morn_connected = false
+	if Global.morn_sound_owner == self and is_instance_valid(player_target) and not is_dead:
+		var dist = global_position.distance_to(player_target.global_position)
+		if dist <= morn_sound_range:
+			morn_audio.play()
+			if not _morn_connected:
+				morn_audio.finished.connect(_on_morn_finished, Object.CONNECT_ONE_SHOT)
+				_morn_connected = true
+		else:
+			Global.morn_sound_owner = null
+	else:
+		if Global.morn_sound_owner == self:
+			Global.morn_sound_owner = null
+
+func _release_morn_sound() -> void:
+	if Global.morn_sound_owner == self:
+		Global.morn_sound_owner = null
+		if morn_audio and morn_audio.playing:
+			morn_audio.stop()
+	_morn_connected = false
 
 func _on_hitbox_body_entered(body: Node2D) -> void:
 	if body.name == "Player" and body.has_method("take_damage"):

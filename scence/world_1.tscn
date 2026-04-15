@@ -4,6 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://72gh5gv685yd" path="res://art/tileset/full.png" id="1_jt5d4"]
 [ext_resource type="PackedScene" uid="uid://3bes42tti1kb" path="res://scence/player.tscn" id="2_8uk01"]
 [ext_resource type="PackedScene" uid="uid://d248kxu6w5rgb" path="res://scence/enemy.tscn" id="3_nxcev"]
+[ext_resource type="Texture2D" uid="uid://c8nyjw65k50do" path="res://art/bg/001/Ephemeral_0.png" id="4_bg0"]
+[ext_resource type="Texture2D" uid="uid://cuim0h72twkea" path="res://art/bg/001/Ephemeral_1.png" id="5_bg1"]
+[ext_resource type="Texture2D" uid="uid://b6s5v5lr6j188" path="res://art/bg/001/Ephemeral_2.png" id="6_bg2"]
+[ext_resource type="Texture2D" uid="uid://cyxs6rdatjq52" path="res://art/bg/001/Ephemeral_3.png" id="7_bg3"]
+[ext_resource type="Texture2D" uid="uid://r5pgpnb7h2hi" path="res://art/bg/001/Ephemeral_4.png" id="8_bg4"]
+[ext_resource type="Texture2D" uid="uid://cyxwobos0hmu8" path="res://art/bg/001/Ephemeral_5.png" id="9_bg5"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nxcev"]
 texture = ExtResource("1_jt5d4")
@@ -1027,6 +1033,56 @@ tile_proxies/coords_level = [[0, Vector2i(0, 6)], [14, Vector2i(0, 6)], [0, Vect
 
 [node name="world1" type="Node2D" unique_id=574882501]
 script = ExtResource("1_8uk01")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=157593890]
+
+[node name="BgLayer0" type="ParallaxLayer" parent="ParallaxBackground" unique_id=856605010]
+motion_scale = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer0" unique_id=1552533840]
+texture_filter = 3
+texture = ExtResource("4_bg0")
+centered = false
+
+[node name="BgLayer1" type="ParallaxLayer" parent="ParallaxBackground" unique_id=819259613]
+motion_scale = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer1" unique_id=22366853]
+texture_filter = 3
+texture = ExtResource("5_bg1")
+offset = Vector2(960, 540)
+
+[node name="BgLayer2" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1526192635]
+motion_scale = Vector2(0.2, 0.2)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer2" unique_id=1250809594]
+texture_filter = 3
+texture = ExtResource("6_bg2")
+centered = false
+
+[node name="BgLayer3" type="ParallaxLayer" parent="ParallaxBackground" unique_id=2034802724]
+texture_filter = 3
+motion_scale = Vector2(0.4, 0.4)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer3" unique_id=262031737]
+texture = ExtResource("7_bg3")
+centered = false
+
+[node name="BgLayer4" type="ParallaxLayer" parent="ParallaxBackground" unique_id=176600920]
+texture_filter = 3
+motion_scale = Vector2(0.6, 0.6)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer4" unique_id=341027511]
+texture = ExtResource("8_bg4")
+centered = false
+
+[node name="BgLayer5" type="ParallaxLayer" parent="ParallaxBackground" unique_id=166250185]
+motion_scale = Vector2(0.8, 0.8)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/BgLayer5" unique_id=1462905928]
+texture_filter = 3
+texture = ExtResource("9_bg5")
+centered = false
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1198119747]
 texture_filter = 3
