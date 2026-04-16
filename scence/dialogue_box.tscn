@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://bx4n7k2p9m3q8"]
+[gd_scene format=3 uid="uid://bx4n7k2qam3q8"]
 
 [ext_resource type="Script" path="res://gd/dialogue_box.gd" id="1_dialogue"]
 

@@ -46,11 +46,14 @@ horizontal_alignment = 1
 
 [node name="TabContainer" type="TabContainer" parent="PanelContainer/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 24
 theme_override_constants/tab_maximum_width = 200
 
 [node name="画面" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 15
 
 [node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/画面"]
@@ -89,6 +92,8 @@ text = "垂直同步 (VSync)"
 
 [node name="声音" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 15
 
 [node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/声音"]
@@ -163,6 +168,8 @@ text = "100%"
 
 [node name="按键" type="VBoxContainer" parent="PanelContainer/VBoxContainer/TabContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 15
 
 [node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/TabContainer/按键"]

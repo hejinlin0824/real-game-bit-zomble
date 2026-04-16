@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://deqke8y3d66th"]
+
+[ext_resource type="Script" uid="uid://dk2l1lhwanwau" path="res://gd/tutorial_hint_area.gd" id="1_hint"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hint"]
+size = Vector2(200, 80)
+
+[node name="TutorialHintArea" type="Area2D" unique_id=1185696461]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_hint")
+hint_text = "既然你来了，基本操作你得知道"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=332688603]
+shape = SubResource("RectangleShape2D_hint")
+debug_color = Color(1, 1, 0, 0.3)

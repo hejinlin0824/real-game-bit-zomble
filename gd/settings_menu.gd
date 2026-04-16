@@ -29,12 +29,11 @@ const RESOLUTIONS: Array[Vector2i] = [
 ]
 
 const KEY_ACTIONS: Array[Dictionary] = [
-	{"label": "射击", "action": "shoot"},
-	{"label": "手雷", "action": "grenade"},
-	{"label": "上移", "action": "move_up"},
-	{"label": "下移", "action": "move_down"},
 	{"label": "左移", "action": "move_left"},
 	{"label": "右移", "action": "move_right"},
+	{"label": "跳跃", "action": "jump"},
+	{"label": "射击", "action": "shoot"},
+	{"label": "手雷", "action": "grenade"},
 ]
 
 func _ready() -> void:

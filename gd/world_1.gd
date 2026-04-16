@@ -9,6 +9,9 @@ var is_hpy_active: bool = false
 # 对话框引用
 var _dialogue_box: Control = null
 
+# 是否从存档加载（跳过开场对话）
+var _is_loading_save: bool = false
+
 # 第一关开场对话
 const WORLD_1_DIALOGUE: Array[Dictionary] = [
 	{"name": "何锦琳", "text": "这里就是浣熊市了，我要小心..."},
@@ -18,6 +21,19 @@ const WORLD_1_DIALOGUE: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	if Global.is_transitioning_from_level:
+		return
+
+	if Global.has_save_data():
+		var save_data = Global.load_game()
+		if save_data.get("level") == "world_1":
+			_is_loading_save = true
+			_apply_save_data(save_data)
+
+	if _is_loading_save:
+		print("从存档加载第一关")
+		return
+
 	#_setup_parallax_background()
 	# 用 CanvasLayer 确保对话框显示在最上层
 	var canvas_layer = CanvasLayer.new()
@@ -35,6 +51,43 @@ func _ready() -> void:
 
 func _on_intro_dialogue_finished() -> void:
 	get_tree().paused = false
+	# 对话结束后自动存档
+	_auto_save()
+
+# ==========================================
+# 存档与读档
+# ==========================================
+func _auto_save() -> void:
+	if not player:
+		return
+	var data: Dictionary = {
+		"level": "world_1",
+		"player_pos_x": player.global_position.x,
+		"player_pos_y": player.global_position.y,
+		"player_health": player.current_health,
+		"player_skin": Global.selected_player_skin_path,
+	}
+	Global.save_game(data)
+
+func _apply_save_data(data: Dictionary) -> void:
+	if not player:
+		return
+	# 恢复玩家位置
+	var pos_x = data.get("player_pos_x", 0.0)
+	var pos_y = data.get("player_pos_y", 0.0)
+	player.global_position = Vector2(pos_x, pos_y)
+	# 恢复血量
+	var health = data.get("player_health", player.max_health)
+	player.current_health = health
+	# 恢复皮肤（仅当存档明确记录了非空皮肤路径时才切换）
+	var skin_path = data.get("player_skin", "")
+	if skin_path != "":
+		Global.selected_player_skin_path = skin_path
+		var skin_res = load(skin_path)
+		if skin_res:
+			player.change_skin(skin_res)
+	else:
+		Global.selected_player_skin_path = ""
 
 ## ==========================================
 ## 视差背景设置
@@ -100,6 +153,7 @@ func _on_button_pressed() -> void:
 	
 	# 4. 调用 Player 内部的方法进行安全换装
 	if new_skin:
+		Global.selected_player_skin_path = skin_path
 		player.change_skin(new_skin)
 		print("已成功切换皮肤资源：", skin_path)
 	else:

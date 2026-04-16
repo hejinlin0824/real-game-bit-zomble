@@ -82,13 +82,13 @@ func _fade_out_to_game() -> void:
 	var tween = create_tween()
 	tween.tween_property(center_label, "modulate:a", 0.0, FADE_DURATION)
 	tween.tween_callback(func():
-		get_tree().change_scene_to_file("res://scence/world_1.tscn")
+		get_tree().change_scene_to_file("res://scence/world_1.scn")
 	)
 
 func _skip_all() -> void:
 	if _fading:
 		return
-	get_tree().change_scene_to_file("res://scence/world_1.tscn")
+	get_tree().change_scene_to_file("res://scence/world_1.scn")
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

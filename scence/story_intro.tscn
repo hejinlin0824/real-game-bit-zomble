@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://fn5j8q3r7t2w6"]
+[gd_scene format=3 uid="uid://bsqono6jnm66f"]
 
 [ext_resource type="Script" path="res://gd/story_intro.gd" id="1_story"]
 

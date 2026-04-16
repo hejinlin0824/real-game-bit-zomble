@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://3bes42tti1kb"]
+[gd_scene format=3 uid="uid://crs16v12sxrhp"]
 
 [ext_resource type="Texture2D" uid="uid://dbnbuo47spoah" path="res://art/hyb/Attack.png" id="1_do3ar"]
 [ext_resource type="Script" uid="uid://btqjaibl18rwm" path="res://gd/player.gd" id="1_i4t4w"]
@@ -476,8 +476,8 @@ animations = [{
 "texture": SubResource("AtlasTexture_1qkri")
 }],
 "loop": false,
-"name": &"recharge",
-"speed": 6.0
+"name": &"reload",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -570,7 +570,7 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_n55w3"]
-radius = 9.0
+radius = 7.0
 height = 32.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i4t4w"]
@@ -585,7 +585,7 @@ auto_fire_speed = 60.0
 texture_filter = 3
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_nb0ga")
-animation = &"shot2"
+animation = &"hurt"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=826204639]
 position = Vector2(-3, 15)
@@ -633,3 +633,38 @@ end_cap_mode = 2
 
 [node name="GunAudio" type="AudioStreamPlayer2D" parent="." unique_id=101842329]
 stream = ExtResource("12_gunshot")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2067172033]
+
+[node name="PanelContainer" type="PanelContainer" parent="HUD" unique_id=645398988]
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 175.0
+offset_bottom = 75.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/PanelContainer" unique_id=874331290]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/PanelContainer/VBoxContainer" unique_id=1289857125]
+custom_minimum_size = Vector2(150, 18)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="AmmoLabel" type="Label" parent="HUD/PanelContainer/VBoxContainer" unique_id=1092184455]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "30/300"
+
+[node name="StatsLabel" type="RichTextLabel" parent="HUD" unique_id=614470523]
+offset_left = 185.0
+offset_top = 15.0
+offset_right = 355.0
+offset_bottom = 75.0
+theme_override_colors/default_color = Color(1, 1, 0.5, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+tab_stops = PackedFloat32Array(80)

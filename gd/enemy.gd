@@ -28,6 +28,9 @@ var current_health: int
 var is_dead: bool = false 
 var hurt_audio_cooldown: float = 0.0
 var _morn_connected: bool = false
+var jump_attempt_count: int = 0
+var max_jump_attempts: int = 2
+var blocked_idle_timer: float = 0.0
 
 # ==========================================
 # 节点引用区
@@ -106,11 +109,13 @@ func _physics_process(delta: float) -> void:
 						start_patrol()
 						return 
 						
-					var distance_to_player = abs(player_target.global_position.x - global_position.x)
+					var distance_to_player = global_position.distance_to(player_target.global_position)
 					
 					if distance_to_player <= attack_range:
 						current_state = State.ATTACK
 						velocity.x = 0
+						jump_attempt_count = 0
+						blocked_idle_timer = 0.0
 						attack_player()
 					else:
 						var direction = sign(player_target.global_position.x - global_position.x)
@@ -125,12 +130,29 @@ func _physics_process(delta: float) -> void:
 							hitbox.scale.x = 1
 						
 						ledge_check.force_raycast_update()
+						var is_blocked: bool = false
 						
 						if is_on_floor() and not ledge_check.is_colliding():
-							velocity.x = 0 
+							is_blocked = true
 						elif is_on_wall():
-							velocity.x = 0 
+							is_blocked = true
+						
+						if is_blocked:
+							velocity.x = 0
+							if is_on_floor() and jump_attempt_count < max_jump_attempts:
+								velocity.y = -300.0
+								jump_attempt_count += 1
+							else:
+								blocked_idle_timer += delta
+								if blocked_idle_timer >= 1.5:
+									blocked_idle_timer = 0.0
+									jump_attempt_count = 0
+									current_state = State.IDLE
+									action_timer = randf_range(2.0, 4.0)
+									current_idle_anim = "idle"
 						else:
+							jump_attempt_count = 0
+							blocked_idle_timer = 0.0
 							velocity.x = direction * run_speed
 
 	update_animation()
@@ -176,6 +198,42 @@ func die() -> void:
 	anim_sprite.play("dead")
 	health_bar.visible = false
 	print("敌人死亡！")
+	_show_drop_text()
+	get_tree().create_timer(2.0).timeout.connect(queue_free)
+
+func _show_drop_text() -> void:
+	var drop = Global.roll_drop()
+	Global.record_drop_count(drop)
+	var player = get_parent().get_node_or_null("Player")
+	if not player or player.is_dead:
+		return
+	match drop["type"]:
+		"hp":
+			var eff_max = Global.get_effective_max_hp(player.max_health)
+			player.current_health = mini(player.current_health + drop["value"], eff_max)
+		"ammo":
+			player.total_ammo += drop["value"]
+		"none":
+			pass
+		_:
+			Global.apply_drop(drop)
+	player.update_hud()
+	var label = Label.new()
+	label.text = drop["text"]
+	label.add_theme_color_override("font_color", drop["color"])
+	label.add_theme_font_size_override("font_size", 8)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.anchor_left = 0.5
+	label.anchor_right = 0.5
+	label.z_index = 100
+	add_child(label)
+	label.position = Vector2(0, -35)
+	var tween = get_tree().create_tween()
+	tween.tween_property(label, "modulate:a", 1.0, 0.3)
+	tween.tween_property(label, "position:y", -45.0, 0.3)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8)
+	tween.tween_property(label, "position:y", -60.0, 0.8)
+	tween.tween_callback(label.queue_free)
 
 # ==========================================
 # 血条更新
@@ -196,6 +254,11 @@ func _update_health_bar() -> void:
 # 行为控制与信号回调区
 # ==========================================
 func start_patrol() -> void:
+	if player_target and is_instance_valid(player_target) and player_target.get("is_dead") != true:
+		current_state = State.CHASE
+		jump_attempt_count = 0
+		blocked_idle_timer = 0.0
+		return
 	current_state = State.PATROL
 	action_timer = randf_range(2.0, 5.0)
 	patrol_direction = [-1.0, 1.0].pick_random()
@@ -240,6 +303,8 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body.name == "Player" and current_state != State.DEAD:
 		player_target = body
 		current_state = State.CHASE
+		jump_attempt_count = 0
+		blocked_idle_timer = 0.0
 		_request_morn_sound()
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
@@ -264,9 +329,14 @@ func _request_morn_sound() -> void:
 		Global.morn_sound_owner = self
 		if not morn_audio.playing:
 			morn_audio.play()
-		if not _morn_connected:
-			morn_audio.finished.connect(_on_morn_finished, Object.CONNECT_ONE_SHOT)
-			_morn_connected = true
+		_connect_morn_finished()
+
+func _connect_morn_finished() -> void:
+	if not _morn_connected:
+		if morn_audio.finished.is_connected(_on_morn_finished):
+			morn_audio.finished.disconnect(_on_morn_finished)
+		morn_audio.finished.connect(_on_morn_finished, Object.CONNECT_ONE_SHOT)
+		_morn_connected = true
 
 func _on_morn_finished() -> void:
 	_morn_connected = false
@@ -274,9 +344,7 @@ func _on_morn_finished() -> void:
 		var dist = global_position.distance_to(player_target.global_position)
 		if dist <= morn_sound_range:
 			morn_audio.play()
-			if not _morn_connected:
-				morn_audio.finished.connect(_on_morn_finished, Object.CONNECT_ONE_SHOT)
-				_morn_connected = true
+			_connect_morn_finished()
 		else:
 			Global.morn_sound_owner = null
 	else:
