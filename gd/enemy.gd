@@ -45,6 +45,7 @@ var blocked_idle_timer: float = 0.0
 @onready var died_audio: AudioStreamPlayer2D = $DiedAudio
 @onready var health_bar: Control = $HealthBar
 @onready var health_fill: ColorRect = $HealthBar/Fill
+@onready var health_bar_bg: ColorRect = $HealthBar/Bg
 
 func _ready() -> void:
 	current_health = max_health 
@@ -56,6 +57,13 @@ func _ready() -> void:
 	hitbox.body_entered.connect(_on_hitbox_body_entered)
 	hitbox_shape.disabled = true 
 	health_bar.visible = false
+	
+	# 像素风格血条：灰色边框背景 + 填充条1px边距
+	health_bar_bg.color = Color("#8a8a8a")
+	health_fill.offset_left = 1
+	health_fill.offset_top = 1
+	health_fill.offset_right = -1
+	health_fill.offset_bottom = 4.0  # 原值5.0减去1px底部边距
 	
 	start_patrol()
 
@@ -218,6 +226,8 @@ func _show_drop_text() -> void:
 		_:
 			Global.apply_drop(drop)
 	player.update_hud()
+	if Global.add_exp(5):
+		player.update_hud()
 	var label = Label.new()
 	label.text = drop["text"]
 	label.add_theme_color_override("font_color", drop["color"])

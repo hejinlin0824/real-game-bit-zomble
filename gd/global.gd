@@ -15,6 +15,29 @@ var player_health: int = -1
 var is_transitioning_from_level: bool = false
 
 # ==========================================
+# 玩家等级系统（跨关卡持久，新游戏重置）
+# ==========================================
+var player_level: int = 1
+var player_exp: int = 0
+signal level_up(new_level: int)
+
+func exp_needed(level: int) -> int:
+	return level * 100
+
+func current_tier_index() -> int:
+	return (player_level - 1) / 10
+
+func add_exp(amount: int) -> bool:
+	player_exp += amount
+	var leveled: bool = false
+	while player_exp >= exp_needed(player_level):
+		player_exp -= exp_needed(player_level)
+		player_level += 1
+		leveled = true
+		level_up.emit(player_level)
+	return leveled
+
+# ==========================================
 # 玩家属性加成系统（累计，跨关卡持久，新游戏重置）
 # ==========================================
 var bonus_hp: int = 0
@@ -79,15 +102,33 @@ const DROP_TABLE: Array[Dictionary] = [
 	{"text": "HP上限+50", "color": Color(1.0, 0.2, 0.2), "type": "max_hp", "value": 50, "weight": 0.05},
 ]
 
-## 根据权重随机抽取一个掉落
+## 根据权重随机抽取一个掉落（高阶档位提升高品质爆率）
 func roll_drop() -> Dictionary:
+	var tier_idx: int = current_tier_index()
+	var boost: float = 1.0 + tier_idx * 0.15
 	var total_weight: float = 0.0
 	for entry in DROP_TABLE:
-		total_weight += entry["weight"]
+		var w: float = entry["weight"]
+		var c: Color = entry["color"]
+		if c.b > 0.3 and c.r > 0.5:
+			w *= boost
+		elif c.r > 0.8 and c.g > 0.7:
+			w *= boost * 1.2
+		elif c.r > 0.8 and c.g < 0.3:
+			w *= boost * 1.5
+		total_weight += w
 	var roll: float = randf() * total_weight
 	var cumulative: float = 0.0
 	for entry in DROP_TABLE:
-		cumulative += entry["weight"]
+		var w: float = entry["weight"]
+		var c: Color = entry["color"]
+		if c.b > 0.3 and c.r > 0.5:
+			w *= boost
+		elif c.r > 0.8 and c.g > 0.7:
+			w *= boost * 1.2
+		elif c.r > 0.8 and c.g < 0.3:
+			w *= boost * 1.5
+		cumulative += w
 		if roll <= cumulative:
 			return entry
 	return DROP_TABLE[0]
@@ -171,6 +212,8 @@ func reset_new_game() -> void:
 	player_total_ammo = -1
 	player_health = -1
 	is_transitioning_from_level = false
+	player_level = 1
+	player_exp = 0
 	bonus_hp = 0
 	bonus_fire_speed = 0.0
 	bonus_ammo = 0

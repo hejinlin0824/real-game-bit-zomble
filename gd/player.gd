@@ -23,6 +23,9 @@ var is_invincible: bool = false
 var is_continuous_fire: bool = false
 var is_reloading: bool = false
 var last_shot_anim: String = ""
+var respawn_position: Vector2
+const FALL_DEATH_Y: float = 1100.0
+const REVIVE_DELAY: float = 2.0
 
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var muzzle: Marker2D = $Muzzle
@@ -33,6 +36,11 @@ var last_shot_anim: String = ""
 @onready var health_bar: ProgressBar = $HUD/PanelContainer/VBoxContainer/HealthBar
 @onready var ammo_label: Label = $HUD/PanelContainer/VBoxContainer/AmmoLabel
 @onready var stats_label: RichTextLabel = $HUD/StatsLabel
+@onready var head_hp_fill: ColorRect = $HeadBars/HpFill
+@onready var head_exp_fill: ColorRect = $HeadBars/ExpFill
+@onready var head_hp_bg: ColorRect = $HeadBars/HpBg
+@onready var head_exp_bg: ColorRect = $HeadBars/ExpBg
+@onready var panel_container: PanelContainer = $HUD/PanelContainer
 var trail_auto_tween: Tween
 var grenade_explosion_scene: PackedScene = preload("res://scence/grenade_explosion.tscn")
 
@@ -50,13 +58,21 @@ func _ready() -> void:
 		if data.get("total", -1) >= 0:
 			total_ammo = data["total"]
 	anim_sprite.animation_finished.connect(_on_animation_finished)
+	respawn_position = global_position
+	Global.level_up.connect(func(_l): update_hud())
 	if bullet_trail:
 		bullet_trail.visible = false
 	if bullet_trail_auto:
 		bullet_trail_auto.visible = false
 	update_hud()
+	_setup_pixel_styles()
 
 func _physics_process(delta: float) -> void:
+	# 跌落死亡检测
+	if not is_dead and global_position.y > FALL_DEATH_Y:
+		global_position = respawn_position
+		velocity = Vector2.ZERO
+		die()
 	if is_dead:
 		velocity.x = move_toward(velocity.x, 0, speed)
 		if not is_on_floor():
@@ -227,8 +243,67 @@ func update_hud() -> void:
 		var a3 = "射速:" + str(Global.get_effective_fire_speed(auto_fire_speed)) + (" " + s3 if s3 else "")
 		var a4 = "吸血:" + str(Global.bonus_lifesteal) + "%" + (" " + s4 if s4 else "")
 		var a5 = "弹容:" + str(Global.get_effective_max_ammo(max_total_ammo)) + (" " + s5 if s5 else "")
-		stats_label.text = a1 + "\t" + a2 + "\n" + a3 + "\t" + a4 + "\n" + a5
+		var lv = "Lv." + str(Global.player_level) + " " + str(Global.player_exp) + "/" + str(Global.exp_needed(Global.player_level))
+		stats_label.text = a1 + "\t" + a2 + "\n" + a3 + "\t" + a4 + "\n" + a5 + "\n" + lv
 		stats_label.visible = true
+	if head_hp_fill:
+		var hp_ratio: float = float(current_health) / float(effective_max_hp)
+		head_hp_fill.anchor_right = clampf(hp_ratio, 0.0, 1.0)
+		if hp_ratio > 0.5:
+			head_hp_fill.color = Color(0.36, 0.579, 0.139, 0.9)
+		elif hp_ratio > 0.25:
+			head_hp_fill.color = Color(0.9, 0.6, 0.1, 0.9)
+		else:
+			head_hp_fill.color = Color(0.9, 0.1, 0.1, 1.0)
+		# 同步更新 HUD ProgressBar 填充样式颜色
+		if health_bar:
+			var fill_style = health_bar.get_theme_stylebox("fill")
+			if fill_style is StyleBoxFlat:
+				fill_style.bg_color = head_hp_fill.color
+	if head_exp_fill:
+		var needed: int = Global.exp_needed(Global.player_level)
+		head_exp_fill.anchor_right = clampf(float(Global.player_exp) / float(needed), 0.0, 1.0)
+
+func _setup_pixel_styles() -> void:
+	# PanelContainer 方角深色背景（默认 corner_radius=0 即方角）
+	var panel_style = StyleBoxFlat.new()
+	panel_style.bg_color = Color("#1e1e1e")
+	panel_style.set("border_width_left", 2)
+	panel_style.set("border_width_right", 2)
+	panel_style.set("border_width_top", 2)
+	panel_style.set("border_width_bottom", 2)
+	panel_style.set("border_color", Color("#8a8a8a"))
+	panel_container.add_theme_stylebox_override("panel", panel_style)
+
+	# ProgressBar 方角背景样式
+	var bar_bg_style = StyleBoxFlat.new()
+	bar_bg_style.bg_color = Color("#1e1e1e")
+	bar_bg_style.set("border_width_left", 1)
+	bar_bg_style.set("border_width_right", 1)
+	bar_bg_style.set("border_width_top", 1)
+	bar_bg_style.set("border_width_bottom", 1)
+	bar_bg_style.set("border_color", Color("#8a8a8a"))
+	health_bar.add_theme_stylebox_override("background", bar_bg_style)
+
+	# ProgressBar 方角填充样式（初始绿色，后续由 update_hud 同步）
+	var bar_fill_style = StyleBoxFlat.new()
+	bar_fill_style.bg_color = Color(0.36, 0.579, 0.139, 0.9)
+	health_bar.add_theme_stylebox_override("fill", bar_fill_style)
+
+	# 头顶血条/经验条背景改为灰色边框色
+	head_hp_bg.color = Color("#8a8a8a")
+	head_exp_bg.color = Color("#8a8a8a")
+
+	# 头顶填充条加 1px 边距，露出灰色边框
+	head_hp_fill.offset_left = 1
+	head_hp_fill.offset_top = 1
+	head_hp_fill.offset_right = -1
+	head_hp_fill.offset_bottom = 3
+
+	head_exp_fill.offset_left = 1
+	head_exp_fill.offset_right = -1
+	head_exp_fill.offset_top = 1.5
+	head_exp_fill.offset_bottom = 3.5
 
 func take_damage(amount: int) -> void:
 	if is_dead or is_invincible:
@@ -258,12 +333,31 @@ func become_invincible() -> void:
 	)
 
 func die() -> void:
+	if is_dead:
+		return
 	is_dead = true
 	is_doing_special_action = true
 	is_continuous_fire = false
 	is_reloading = false
 	if anim_sprite.sprite_frames.has_animation("dead"):
 		anim_sprite.play("dead")
+	get_tree().create_timer(REVIVE_DELAY).timeout.connect(_revive)
+
+func _revive() -> void:
+	is_dead = false
+	is_doing_special_action = false
+	is_continuous_fire = false
+	is_reloading = false
+	is_invincible = false
+	anim_sprite.modulate.a = 1.0
+	var effective_max_hp = Global.get_effective_max_hp(max_health)
+	current_health = effective_max_hp
+	current_mag_ammo = magazine_size
+	global_position = respawn_position
+	velocity = Vector2.ZERO
+	anim_sprite.play("idle")
+	update_hud()
+	become_invincible()
 
 func update_animation(direction: float) -> void:
 	if is_doing_special_action:

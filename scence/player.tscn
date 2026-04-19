@@ -634,6 +634,55 @@ end_cap_mode = 2
 [node name="GunAudio" type="AudioStreamPlayer2D" parent="." unique_id=101842329]
 stream = ExtResource("12_gunshot")
 
+[node name="HeadBars" type="Control" parent="." unique_id=16629166]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -21.0
+offset_top = -11.0
+offset_right = 19.0
+offset_bottom = -7.0
+
+[node name="HpBg" type="ColorRect" parent="HeadBars" unique_id=1129755496]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.2, 0.2, 0.7)
+
+[node name="HpFill" type="ColorRect" parent="HeadBars" unique_id=1997608407]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 4.0
+grow_horizontal = 2
+color = Color(0.36, 0.579, 0.139, 0.9)
+
+[node name="ExpBg" type="ColorRect" parent="HeadBars" unique_id=507987406]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.5
+offset_bottom = 4.5
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.2, 0.2, 0.2, 0.7)
+
+[node name="ExpFill" type="ColorRect" parent="HeadBars" unique_id=74476297]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.5
+offset_bottom = 4.5
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.3, 0.5, 1, 0.9)
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=2067172033]
 
 [node name="PanelContainer" type="PanelContainer" parent="HUD" unique_id=645398988]
@@ -662,7 +711,7 @@ text = "30/300"
 offset_left = 185.0
 offset_top = 15.0
 offset_right = 355.0
-offset_bottom = 75.0
+offset_bottom = 90.0
 theme_override_colors/default_color = Color(1, 1, 0.5, 1)
 theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true

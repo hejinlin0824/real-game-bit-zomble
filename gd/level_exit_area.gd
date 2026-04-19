@@ -19,8 +19,10 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _start_level_transition() -> void:
 	_is_transitioning = true
+	Global.add_exp(30)
 	var player = get_parent().get_node_or_null("Player")
 	if player and player.has_method("take_damage"):
+		player.update_hud()
 		Global.save_player_runtime_data(
 			player.current_mag_ammo,
 			player.total_ammo,
